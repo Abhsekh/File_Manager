@@ -696,55 +696,65 @@ class Program
         bool ToggleRemove = Tags["-r"];
         bool ToggleDelete = Tags["-d"];
 
-        if (ToggleShow)
+        bool printed = false; // for various print statements to avoid printing chaos printing
+
+        // Display the folder or file name according
+        static string GetDisplayName(string? rawPath)
         {
-            if (File.Exists("data.io"))
-            {
-                string[] paths = File.ReadLines("data.io").Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
+            // As Windows file system is case-insensitive, we use OrdinalIgnoreCase for Windows and Ordinal for other OSes
+            StringComparison comparison = OperatingSystem.IsWindows()
+                        ? StringComparison.OrdinalIgnoreCase
+                        : StringComparison.Ordinal;
+            
+            string currentDir = Path.GetFullPath(Directory.GetCurrentDirectory());
 
-                Console.WriteLine("Staged Files: " + paths.Length);
+            if (string.IsNullOrWhiteSpace(rawPath))
+                return rawPath ?? string.Empty; // using null-coalescing operator to handle null case
 
-                if (paths.Length == 0)
-                {
-                    Console.WriteLine("No Staged Files");
-                }
-                else
-                {
-                    for (int i = 0; i < paths.Length; i++)
-                    {
-                        Console.WriteLine($"{i + 1}. {paths[i]}");
-                    }
-                }
-            }
-            else
-            {
-                Console.WriteLine("Staged Files: 0");
-                Console.WriteLine("No Staged Files");
-                File.Create("data.io").Dispose();
-            }
+            string fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(rawPath));
+            string cleanCurrent = Path.TrimEndingDirectorySeparator(currentDir);
+
+            // Current directory itself
+            if (string.Equals(fullPath, cleanCurrent, comparison))
+                return $"({Path.GetRelativePath(currentDir, fullPath)}) {cleanCurrent}";
+
+            // Inside current directory: use relative path or final name
+            string relative = Path.GetRelativePath(currentDir, fullPath);
+
+            if (!relative.StartsWith("..", comparison) && !Path.IsPathRooted(relative))
+                return Path.GetFileName(fullPath);
+
+            // Outside current directory: keep the original path as-is
+            return $"({Path.GetRelativePath(currentDir, fullPath)}) {rawPath}";
         }
 
         if (ToggleClear)
         {
+            if (printed) Console.WriteLine();
+
             if (File.Exists("data.io"))
             {
                 File.Delete("data.io");
                 Console.WriteLine("Stage is Off!");
+                printed = true;
             }
             File.Create("data.io").Dispose();
         }
 
         if (ToggleRemove)
         {
+            if (printed) Console.WriteLine();
+
             Console.WriteLine("No. of Arguements: " + I.ArgumentsCount);
             for (int i = 0; i < I.ArgumentsCount; i++)
             {
                 int n;
                 bool parsed = int.TryParse(I.Arguments[i], out n);
+                n = n - 1 - i; // Convert to 0-based index and for dynamic deletion
 
                 if (parsed)
                 {
-                    string[] lines = File.ReadAllLines("data.io");
+                    string[] lines = File.ReadAllLines("data.io").Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
 
                     if (n >= 0 && n < lines.Length)
                     {
@@ -752,7 +762,11 @@ class Program
 
                         File.WriteAllLines("data.io", lines); // Use WriteAllLines to overwrite the file with the updated lines
 
-                        Console.WriteLine(n + " has been thrown out of the stage!");
+                        Console.WriteLine($"{n + 1}. {GetDisplayName(lines[n])} has been thrown out of the stage!"); // for dynamic deletion
+                    }
+                    else
+                    {
+                        Console.WriteLine("Invalid Index: " + (n + 1 + i)); // for dynamic deletion
                     }
                 }
                 else
@@ -760,10 +774,14 @@ class Program
                     I.ErrMessage = "Invalid Index";
                 }
             }
+
+            printed = true;
         }
 
         if (I.ArgumentsCount > 0 && !ToggleRemove && !ToggleDelete && !ToggleMake)
         {
+            if (printed) Console.WriteLine();
+
             for (int i = 0; i < I.ArgumentsCount; i++)
             {
                 // Used to Stage whole Folder and its Sub directories
@@ -779,14 +797,14 @@ class Program
                         // Checks whether the folders exists or not
                         if (File.ReadLines("data.io").Contains(Path.GetFullPath(I.Arguments[i].Substring(1))))
                         {
-                            Console.WriteLine(Path.GetFullPath(I.Arguments[i].Substring(1)) + " Already Staged!");
+                            Console.WriteLine(GetDisplayName(I.Arguments[i].Substring(1)) + " Already Staged!");
                             continue;
                         }
                     }
 
                     // Append the folders
                     File.AppendAllText("data.io", "\n" + Path.GetFullPath(I.Arguments[i].Substring(1))); // used to append File path
-                    Console.WriteLine(Path.GetFullPath(I.Arguments[i].Substring(1)) + " has Staged!");
+                    Console.WriteLine(GetDisplayName(I.Arguments[i].Substring(1)) + " has Staged!");
 
                     string[] folders = Directory.GetFileSystemEntries(Path.GetFullPath(I.Arguments[i].Substring(1)),"*",SearchOption.AllDirectories);
                     foreach (string folder in folders)
@@ -794,10 +812,10 @@ class Program
                         // Checks whether the folders exists or not
                         if (File.ReadLines("data.io").Contains(Path.GetFullPath(folder)))
                         {
-                            Console.WriteLine(Path.GetFullPath(folder) + " Already Staged!");
+                            Console.WriteLine(GetDisplayName(folder) + " Already Staged!");
                         }
                         File.AppendAllText("data.io", "\n" + Path.GetFullPath(folder)); // used to append File path
-                        Console.WriteLine(Path.GetFullPath(folder) + " has Staged!");
+                        Console.WriteLine(GetDisplayName(folder) + " has Staged!");
                     }
                 }
                 else
@@ -812,15 +830,47 @@ class Program
                         // Checks whether the folders exists or not
                         if (File.ReadLines("data.io").Contains(Path.GetFullPath(I.Arguments[i])))
                         {
-                            Console.WriteLine(Path.GetFullPath(I.Arguments[i]) + " Already Staged!");
+                            Console.WriteLine(GetDisplayName(I.Arguments[i]) + " Already Staged!");
                             continue;
                         }
                         File.AppendAllText("data.io", "\n" + Path.GetFullPath(I.Arguments[i])); // used to append File path
-                        Console.WriteLine(Path.GetFullPath(I.Arguments[i]) + " has Staged!");
+                        Console.WriteLine(GetDisplayName(I.Arguments[i]) + " has Staged!");
                     }
                 }
             }
+
+            printed = true;
         }
+    
+        if (ToggleShow)
+        {
+            if (File.Exists("data.io"))
+            {
+                // Read all lines from the members, filter out empty or whitespace lines, and convert to an array
+                string[] paths = File.ReadLines("data.io").Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
+
+                Console.WriteLine("Staged members: " + paths.Length);
+
+                if (paths.Length == 0)
+                {
+                    Console.WriteLine("No Staged Members");
+                }
+                else
+                {
+                    for (int i = 0; i < paths.Length; i++)
+                    {
+                        Console.WriteLine($"{i + 1}. {GetDisplayName(paths[i])}");
+                    }
+                }
+            }
+            else
+            {
+                Console.WriteLine("Staged Members: 0");
+                Console.WriteLine("No Staged Members");
+                File.Create("data.io").Dispose();
+            }
+        }
+
     }
 
     static void Move(Instructions I)
