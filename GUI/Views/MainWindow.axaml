@@ -1,0 +1,135 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:GUI.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="GUI.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="GUI">
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <DockPanel LastChildFill="True"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                Background="Red">
+        <Border DockPanel.Dock="Left" Width="100" Background="Blue" Margin="10" CornerRadius="4" >
+            <Grid RowDefinitions="Auto, Auto">
+                <Grid Grid.Row="0" RowDefinitions="Auto, Auto" Margin="5">
+                    <TextBlock Grid.Row="0" Grid.Column="0">Favourites</TextBlock>
+                    <StackPanel Grid.Row="1" Grid.Column="0">
+                        <Button Width="90">Documents</Button>
+                        <Button Width="90">Downloads</Button>
+                        <Button Width="90">Desktop</Button>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="1" RowDefinitions="Auto, Auto" Margin="5">
+                    <TextBlock Grid.Row="0" Grid.Column="0">Favourites</TextBlock>
+                    <StackPanel Grid.Row="1" Grid.Column="0">
+                        <Button Width="90">Documents</Button>
+                        <Button Width="90">Downloads</Button>
+                        <Button Width="90">Desktop</Button>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+        <Border Background="Yellow" Margin="0 10 10 10" CornerRadius="4" Padding="10">
+            <Grid RowDefinitions="Auto, *">
+
+                <Border Grid.Row="0" Height="45" Background="Blue" Margin="0 0 0 5" CornerRadius="4" Padding="5" >
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Border Grid.Column="0" Background="Green" Margin="0 0 5 0" CornerRadius="1" >
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBox>/</TextBox>
+                                    <TextBox>/usr</TextBox>
+                                    <TextBox>/src</TextBox>
+                                    <TextBox>/</TextBox>
+                                    <TextBox>/python</TextBox>
+                                    <TextBox>/parser</TextBox>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                        <Border Grid.Column="1" Width="100" Background="Red" Margin="0" CornerRadius="1" >
+                            <Grid ColumnDefinitions="*, *, *" Margin="2">
+                                <Button Grid.Column="0">-</Button>
+                                <Button Grid.Column="1">+</Button>
+                                <Button Grid.Column="2">x</Button>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+                
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Background="Red" CornerRadius="4" Margin="0 0 0 5">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Padding="5" Width="300">Name</TextBlock>
+                                <TextBlock Padding="5" Width="100">Size</TextBlock>
+                                <TextBlock Padding="5" Width="100">Date</TextBlock>
+                                <TextBlock Padding="5" Width="100">Time</TextBlock>
+                                <TextBlock Padding="5" Width="100">Owner</TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="Blue" CornerRadius="4" Margin="0 0 0 5">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Padding="5" Width="300">main.py</TextBlock>
+                                <TextBlock Padding="5" Width="100">63 Kb</TextBlock>
+                                <TextBlock Padding="5" Width="100">12 July 2023</TextBlock>
+                                <TextBlock Padding="5" Width="100">12:30 PM IST</TextBlock>
+                                <TextBlock Padding="5" Width="100">Abhi</TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="Green" CornerRadius="4" Margin="0 0 0 5">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Padding="5" Width="300">Errors.md</TextBlock>
+                                <TextBlock Padding="5" Width="100">3 Mb</TextBlock>
+                                <TextBlock Padding="5" Width="100">04 June 2023</TextBlock>
+                                <TextBlock Padding="5" Width="100">10:45 AM IST</TextBlock>
+                                <TextBlock Padding="5" Width="100">Abhi</TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="Brown" CornerRadius="4" Margin="0 0 0 5">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Padding="5" Width="300">Main.md</TextBlock>
+                                <TextBlock Padding="5" Width="100">302 Kb</TextBlock>
+                                <TextBlock Padding="5" Width="100">15 September 2026</TextBlock>
+                                <TextBlock Padding="5" Width="100">1:45 AM IST</TextBlock>
+                                <TextBlock Padding="5" Width="100">Guest1</TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Margin="0 0 0 10"
+                    Padding="5"
+                    CornerRadius="4"
+                    Grid.RowSpan="2"
+                    Background="Gold">
+
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Button Background="Red">⌂</Button>
+                        <Button Background="Red">📁</Button>
+                        <Button Background="Red">🔍</Button>
+                        <Button Background="Red">⚙</Button>
+                        <Button Background="Red">🗑</Button>
+                    </StackPanel>
+                </Border>
+        
+            </Grid>
+        </Border>
+    </DockPanel>
+</Window>
